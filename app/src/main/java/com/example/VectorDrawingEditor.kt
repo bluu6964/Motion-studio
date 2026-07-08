@@ -71,7 +71,7 @@ fun VectorDrawingEditor(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF181A20)) // Match Alight Motion main dark background
+            .background(Color(0xFF181A20)) // Match Motion Studio main dark background
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
             // 1. TOP BAR (Header Row)

@@ -680,7 +680,7 @@ object VideoRenderer {
         paint.color = AndroidColor.WHITE
         paint.textSize = 24f
         paint.textAlign = Paint.Align.CENTER
-        canvas.drawText("Alight Motion ×", 118f, 44f, paint)
+        canvas.drawText("Motion Studio ×", 118f, 44f, paint)
 
         // Animated movement based on timeSec
         val moveY = sin(timeSec * 2f) * (h * 0.05f)
@@ -756,12 +756,12 @@ object VideoRenderer {
     }
 
     private fun saveVideoToDevice(context: Context, tempFile: File, resolution: String): Uri? {
-        val fileName = "AlightMotion_${resolution.replace(" ", "_").replace("(", "").replace(")", "")}_${System.currentTimeMillis()}.mp4"
+        val fileName = "MotionStudio_${resolution.replace(" ", "_").replace("(", "").replace(")", "")}_${System.currentTimeMillis()}.mp4"
         val contentValues = ContentValues().apply {
             put(MediaStore.Video.Media.DISPLAY_NAME, fileName)
             put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                put(MediaStore.Video.Media.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/AlightMotion")
+                put(MediaStore.Video.Media.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/MotionStudio")
                 put(MediaStore.Video.Media.IS_PENDING, 1)
             }
         }

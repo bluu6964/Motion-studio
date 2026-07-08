@@ -1,4 +1,4 @@
-#ss   Motion Studio
+# Motion Studio
 
 A Jetpack Compose video editor for Android — timeline-based layer editing,
 keyframe animation (position, opacity, bezier easing), blend modes and visual
@@ -23,3 +23,7 @@ variables (see `app/build.gradle.kts`):
 
 These are expected to be provided by the CI environment (e.g. GitHub Actions
 secrets) rather than committed to the repo.
+
+## License
+
+This project is licensed under the MIT License - see [LICENSE](LICENSE).

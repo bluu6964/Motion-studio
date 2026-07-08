@@ -104,7 +104,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             MotionStudioTheme {
-                AlightMotionTimelineEditor()
+                MotionStudioTimelineEditor()
             }
         }
     }
@@ -146,7 +146,7 @@ const val TIMELINE_PIXELS_PER_SECOND = 50f
 
 // Default length (in seconds) given to a newly added layer that has no
 // inherent duration of its own (shapes, vector drawings, still images).
-// This mirrors Alight Motion's default 5s starting clip length.
+// This mirrors Motion Studio's default 5s starting clip length.
 const val DEFAULT_LAYER_DURATION_SECONDS = 5f
 
 // Reads a media file's real duration in seconds via MediaMetadataRetriever.
@@ -202,7 +202,7 @@ fun parseFrameRate(frameRateStr: String): Int = when {
 }
 
 @Composable
-fun AlightMotionTimelineEditor() {
+fun MotionStudioTimelineEditor() {
     val viewModel: com.example.viewmodel.EditorViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
@@ -491,7 +491,7 @@ fun AlightMotionTimelineEditor() {
                        .padding(horizontal = 12.dp, vertical = 4.dp)
                        .rotate(-90f)
                ) {
-                   Text("Alight Motion ×", color = Color.White.copy(alpha = 0.9f), fontSize = 12.sp)
+                   Text("Motion Studio ×", color = Color.White.copy(alpha = 0.9f), fontSize = 12.sp)
                }
                
                // (Removed hardcoded demo layers: Triangle 1, image, Circle 1, Callout 1 preview rendering.

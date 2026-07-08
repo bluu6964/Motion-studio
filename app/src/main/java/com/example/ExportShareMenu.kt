@@ -576,7 +576,7 @@ fun ExportShareMenu(
                         
                         Text(
                             text = if (selectedFormat == "Video") {
-                                "Your MP4 video ($selectedResolution) is saved to your device Gallery (Movies/AlightMotion folder)!"
+                                "Your MP4 video ($selectedResolution) is saved to your device Gallery (Movies/MotionStudio folder)!"
                             } else {
                                 "Your $selectedFormat is saved successfully and is ready to share."
                             },
