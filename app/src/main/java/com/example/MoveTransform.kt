@@ -876,10 +876,29 @@ fun Modifier.layerTransformGestures(
                         currentOnGestureStart()
                     }
                     lastGestureTime = now
+
+                    // `pan` is reported in the pointer's local coordinate space,
+                    // i.e. AFTER this layer's own graphicsLayer scale/rotation has
+                    // been applied to hit-testing. offsetX/offsetY, on the other
+                    // hand, are parent/canvas-space translations consumed by
+                    // graphicsLayer { translationX = baseOffsetX + transform.offsetX }.
+                    // Adding local-space pan directly to parent-space offset is
+                    // wrong: it desyncs the layer from the finger whenever the
+                    // layer is scaled and/or rotated. Convert pan into parent
+                    // space first by applying the layer's current rotation and
+                    // scale to it.
+                    val rad = Math.toRadians(currentTransform.rotation.toDouble())
+                    val cos = kotlin.math.cos(rad).toFloat()
+                    val sin = kotlin.math.sin(rad).toFloat()
+                    val scaledPanX = pan.x * currentTransform.scaleX
+                    val scaledPanY = pan.y * currentTransform.scaleY
+                    val parentPanX = scaledPanX * cos - scaledPanY * sin
+                    val parentPanY = scaledPanX * sin + scaledPanY * cos
+
                     currentOnTransformChange(
                         currentTransform.copy(
-                            offsetX = currentTransform.offsetX + pan.x,
-                            offsetY = currentTransform.offsetY + pan.y,
+                            offsetX = currentTransform.offsetX + parentPanX,
+                            offsetY = currentTransform.offsetY + parentPanY,
                             scaleX = (currentTransform.scaleX * zoom).coerceIn(0.1f, 10f),
                             scaleY = (currentTransform.scaleY * zoom).coerceIn(0.1f, 10f),
                             rotation = currentTransform.rotation + rotation
