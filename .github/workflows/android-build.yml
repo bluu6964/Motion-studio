@@ -43,7 +43,7 @@ jobs:
       # Cache the installed NDK so we don't re-download ~1 GB on every run.
       - name: Cache Android NDK 27
         id: ndk-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ env.ANDROID_HOME }}/ndk/27.0.12077973
           key: android-ndk-27.0.12077973-${{ runner.os }}
