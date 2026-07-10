@@ -40,11 +40,18 @@ android {
 
   signingConfigs {
     create("release") {
+      // Resolved lazily — see buildTypes.release below. We only wire the
+      // keystore fields if the file is actually present so that
+      // `./gradlew assembleRelease` doesn't blow up locally for
+      // contributors who don't have the upload key.
       val keystorePath = System.getenv("KEYSTORE_PATH") ?: "${rootDir}/my-upload-key.jks"
-      storeFile = file(keystorePath)
-      storePassword = System.getenv("STORE_PASSWORD")
-      keyAlias = "upload"
-      keyPassword = System.getenv("KEY_PASSWORD")
+      val keystoreFile = file(keystorePath)
+      if (keystoreFile.exists()) {
+        storeFile = keystoreFile
+        storePassword = System.getenv("STORE_PASSWORD")
+        keyAlias = "upload"
+        keyPassword = System.getenv("KEY_PASSWORD")
+      }
     }
     create("debugConfig") {
       storeFile = file("${rootDir}/debug.keystore")
@@ -59,7 +66,18 @@ android {
       isCrunchPngs = false
       isMinifyEnabled = false
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-      signingConfig = signingConfigs.getByName("release")
+      // Only attach the release signing config when the keystore is really
+      // there. Otherwise fall back to unsigned so the build still succeeds
+      // for local development / PR previews.
+      val releaseSigning = signingConfigs.getByName("release")
+      if (releaseSigning.storeFile?.exists() == true) {
+        signingConfig = releaseSigning
+      } else {
+        logger.warn(
+          "Release keystore not found — producing an UNSIGNED release build. " +
+            "Set KEYSTORE_PATH / STORE_PASSWORD / KEY_PASSWORD to sign."
+        )
+      }
     }
     debug {
       // Uses the default debug signing config automatically.

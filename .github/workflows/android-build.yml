@@ -10,9 +10,17 @@ on:
     branches: [ "**" ]
   workflow_dispatch:
 
+# Cancel any in-progress run for the same branch when a new commit is pushed.
+# Prevents wasted CI minutes on rapid-fire commits.
+concurrency:
+  group: android-build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
+    name: Build & test debug APK
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -22,6 +30,9 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          # Caches ~/.gradle/caches and ~/.gradle/wrapper keyed on
+          # *.gradle*, gradle-wrapper.properties, and libs.versions.toml.
+          cache: gradle
 
       # ubuntu-latest runners have ANDROID_HOME preset but no cmdline-tools/
       # sdkmanager on PATH anymore — this action installs cmdline-tools and
@@ -29,10 +40,19 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
+      # Cache the installed NDK so we don't re-download ~1 GB on every run.
+      - name: Cache Android NDK 27
+        id: ndk-cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.ANDROID_HOME }}/ndk/27.0.12077973
+          key: android-ndk-27.0.12077973-${{ runner.os }}
+
       # app/src/main/cpp/ contains the native (C++) rendering engine, and
       # the preinstalled NDK version varies over time, so pin the exact
       # NDK version Gradle's CMake integration should use.
       - name: Install NDK 27
+        if: steps.ndk-cache.outputs.cache-hit != 'true'
         run: yes | sdkmanager --install "ndk;27.0.12077973" --sdk_root="${ANDROID_HOME}"
 
       # Regenerates gradle-wrapper.jar if it's missing/out of date, so this
@@ -51,16 +71,18 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      # Debug build only: it doesn't need the release keystore secrets
-      # (KEYSTORE_PATH / STORE_PASSWORD / KEY_PASSWORD) that
-      # app/build.gradle.kts reads for the release signing config, so this
-      # workflow can build and verify the app on every push with no extra
-      # repo secrets to configure.
-      # Advisory lint - surfaces code issues without failing CI, so it
-      # is safe to add before the build even on a first run.
+      # Advisory lint - surfaces code issues without failing CI.
       - name: Run Android Lint
         run: ./gradlew lintDebug --stacktrace
         continue-on-error: true
+
+      - name: Upload lint report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lint-report
+          path: app/build/reports/lint-results-*.html
+          if-no-files-found: ignore
 
       - name: Build debug APK
         run: ./gradlew assembleDebug --stacktrace
@@ -68,10 +90,17 @@ jobs:
       - name: Run unit tests
         run: ./gradlew testDebugUnitTest --stacktrace
 
+      - name: Upload unit test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-report
+          path: app/build/reports/tests/testDebugUnitTest
+          if-no-files-found: ignore
+
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
           name: app-debug-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
-

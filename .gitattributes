@@ -1,0 +1,41 @@
+# Auto-normalize text file line endings to LF on commit.
+* text=auto eol=lf
+
+# Shell scripts and the Gradle wrapper must stay LF or they break on *nix.
+*.sh        text eol=lf
+gradlew     text eol=lf
+*.bat       text eol=crlf
+gradlew.bat text eol=crlf
+
+# Kotlin / Java / C++ / build files.
+*.kt   text diff=kotlin
+*.kts  text diff=kotlin
+*.java text diff=java
+*.cpp  text diff=cpp
+*.h    text diff=cpp
+*.hpp  text diff=cpp
+*.xml  text
+*.md   text
+*.yml  text
+*.yaml text
+*.json text
+*.pro  text
+
+# Binary assets — never diff, never LFify.
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.webp binary
+*.mp4  binary
+*.mp3  binary
+*.wav  binary
+*.aac  binary
+*.ttf  binary
+*.otf  binary
+*.jar  binary
+*.aar  binary
+*.apk  binary
+*.aab  binary
+*.jks  binary
+*.keystore binary
